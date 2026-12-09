@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up Vercel CI for a GitHub repository. Use when asked to set up, onboard, enable, or add Vercel CI; choose Vercel CI tasks; add Turborepo through `vercel/turborepo@add` when needed; or upgrade Turborepo for Vercel CI.
+description: Set up Vercel CI for a GitHub or supported partner Git repository. Use when asked to set up, onboard, enable, or add Vercel CI; choose Vercel CI tasks; add Turborepo through `vercel/turborepo@add` when needed; or upgrade Turborepo for Vercel CI.
 ---
 
 # Vercel CI Setup
@@ -11,19 +11,28 @@ The [Vercel CI documentation](https://vercel.com/docs/ci) is the source of truth
 
 ## Steps
 
-1. Find the repository. It must be a GitHub repository. If not, stop and explain why. Do not stop because the repository does not use Turborepo; add it in step 4 only when the repository is eligible and the Turborepo addition can be validated safely. If safe addition conditions are not met, stop and explain the blocker. If the user asks for separate review, create a Turborepo-only pull request first and tell the user to rerun setup after it merges.
+1. Find the repository and its Vercel project. Detect the repository provider from the git remote or, when running from a Vercel-linked project, the project's `link.type`. Supported providers are `github` and `entire`. If the provider is unsupported or cannot be identified, stop and explain why. Do not stop because the repository does not use Turborepo; add it in step 4 only when the repository is eligible and the Turborepo addition can be validated safely. If safe addition conditions are not met, stop and explain the blocker. If the user asks for separate review, create a Turborepo-only pull request first and tell the user to rerun setup after it merges.
 2. If a setup pull request from an earlier run is still open, report it instead of opening another.
 3. Choose tasks, as described below.
 4. Make the change: if the repository does not use Turborepo yet, follow `vercel/turborepo@add` in setup-owned same-PR mode to add the minimal Turborepo configuration. Upgrade Turborepo if it is below the documented minimum, opt the chosen tasks in to Vercel CI while keeping existing task properties and comments, and run them.
-5. Enable Vercel CI, then publish the branch and open one pull request titled "Set up Vercel CI".
-6. Report the pull request, the tasks you enabled, the tasks you left out and why, any Turborepo addition or upgrade included in the setup pull request, and the Vercel CI run once it appears.
+5. Enable Vercel CI for the detected provider, then publish the branch and open one pull request titled "Set up Vercel CI".
+6. Report the pull request, the provider and repository settings identity, the tasks you enabled, the tasks you left out and why, any Turborepo addition or upgrade included in the setup pull request, and the Vercel CI run once it appears.
+
+## Provider detection
+
+- Prefer the Vercel project link when available. Use `link.type` as the provider, mapping `github-limited` to `github`.
+- Otherwise inspect the git remote URL:
+  - `github.com:<owner>/<repo>.git`, `git@github.com:<owner>/<repo>.git`, or `https://github.com/<owner>/<repo>.git` → `provider=github`, `organizationId=<owner>`, `repository=<repo>`.
+  - `https://entire.com/et/<owner>/<repo>.git`, `https://entire.com/et/<owner>/<repo>`, or the same `/et/<owner>/<repo>` path on an `*.entire.io` host → `provider=entire`, `organizationId=<owner>`, `repository=<repo>`.
+- Preserve the repository owner and name exactly as the provider reports them, except for trimming a trailing `.git`.
+- If the local git remote and Vercel project link disagree, stop and report both identities instead of enabling the wrong repository.
 
 ## Choosing tasks
 
 - Select a task unless there is evidence that it needs secrets, deployments, or running services. When unsure, select it and say so.
 - Without Turborepo, choose from package scripts: workspace packages when the repository declares workspaces, otherwise the root `package.json`.
 - When setup must add Turborepo first through `vercel/turborepo@add`, only select tasks whose existing behavior, dependencies, outputs, and environment requirements can be validated safely. Leave uncertain tasks out and explain why.
-- Select a build only when GitHub Actions already runs it without secrets; builds often read environment variables that Turborepo never declares.
+- Select a build only when an existing CI workflow already runs it without secrets. GitHub Actions is useful evidence for GitHub repositories, but it is optional for non-GitHub providers. Builds often read environment variables that Turborepo never declares.
 - Decide per package. A shared task can qualify in one package and not in another.
 - Keep a task that already fails on the default branch, and flag it.
 - List the selected tasks and the ones you left out, with reasons, in the pull request, and in your plan if you make one, so the user can ask for more.
@@ -41,9 +50,9 @@ When Turborepo is below the documented Vercel CI minimum, upgrade only to the mi
 
 ## Rules
 
-- Vercel CI must be enabled before the setup branch reaches GitHub, because the first push creates the first run. If you cannot enable it, do not publish.
+- Vercel CI must be enabled for the detected provider before the setup branch reaches the provider, because the first push creates the first run. If you cannot enable it, do not publish.
 - If publishing fails, leave Vercel CI enabled.
 - If the Vercel CI run fails for a reason you did not already flag, read the failed tasks' logs and explain the cause and the fix. Fix it in the pull request only when the setup caused it, such as a missing tag or environment variable declaration; report anything else, such as a bug in the code under test.
 - Never opt in a persistent task, such as a dev server, even when asked. It never exits, so the run never finishes; explain this and suggest a short task that starts it, checks it, and exits.
-- Never hand-edit a lockfile, change GitHub Actions workflows, enable Vercel CI in a Turborepo-only pull request, or merge any pull request.
+- Never hand-edit a lockfile, change existing CI workflows, enable Vercel CI in a Turborepo-only pull request, or merge any pull request.
 - If nobody can answer questions, do not wait for a reply: use these defaults, or stop and explain the blocker.
