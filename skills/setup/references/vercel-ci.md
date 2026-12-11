@@ -6,16 +6,18 @@ If the documentation is unavailable, say so in the pull request and use these: T
 
 ## Repository settings
 
-Read the settings. The repository is enabled when `ciEnabledAt` is present.
+Repository settings are addressed by `provider`, `organizationId`, and `repository`. Use `provider=github` for GitHub and `provider=entire` for Entire. The repository is enabled when `ciEnabledAt` is present.
+
+Read the settings:
 
 ```bash
-vercel api "/v1/vercel-ci/repository-settings?provider=github&organizationId=<owner>&repository=<repo>" --scope <team> --raw
+vercel api "/v1/vercel-ci/repository-settings?provider=<provider>&organizationId=<owner>&repository=<repo>" --scope <team> --raw
 ```
 
-To enable it, run `vercel ci enable --remote <remote> --scope <team>`. If `vercel ci enable --help` shows your CLI doesn't have that command, send a `PATCH` instead:
+To enable it, run `vercel ci enable --remote <remote> --scope <team>` when the CLI can infer the same provider identity. If `vercel ci enable --help` shows your CLI doesn't have that command, or the remote inference would use the wrong provider, send a `PATCH` instead:
 
 ```bash
-printf '%s\n' '{"ciEnabled":true}' | vercel api "/v1/vercel-ci/repository-settings?provider=github&organizationId=<owner>&repository=<repo>" --scope <team> --method PATCH --input - --raw
+printf '%s\n' '{"ciEnabled":true}' | vercel api "/v1/vercel-ci/repository-settings?provider=<provider>&organizationId=<owner>&repository=<repo>" --scope <team> --method PATCH --input - --raw
 ```
 
 Then read the settings again to confirm.
