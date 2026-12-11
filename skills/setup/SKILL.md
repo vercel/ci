@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up Vercel CI for a GitHub or supported partner Git repository. Use when asked to set up, onboard, enable, or add Vercel CI; choose Vercel CI tasks; add Turborepo through `vercel/turborepo@add` when needed; or upgrade Turborepo for Vercel CI.
+description: Set up Vercel CI for a GitHub or Entire Git repository. Use when asked to set up, onboard, enable, or add Vercel CI; choose Vercel CI tasks; add Turborepo through `vercel/turborepo@add` when needed; or upgrade Turborepo for Vercel CI.
 ---
 
 # Vercel CI Setup
@@ -23,7 +23,7 @@ The [Vercel CI documentation](https://vercel.com/docs/ci) is the source of truth
 - Prefer the Vercel project link when available. Use `link.type` as the provider, mapping `github-limited` to `github`.
 - Otherwise inspect the git remote URL:
   - `github.com:<owner>/<repo>.git`, `git@github.com:<owner>/<repo>.git`, or `https://github.com/<owner>/<repo>.git` → `provider=github`, `organizationId=<owner>`, `repository=<repo>`.
-  - `https://entire.com/et/<owner>/<repo>.git`, `https://entire.com/et/<owner>/<repo>`, or the same `/et/<owner>/<repo>` path on an `*.entire.io` host → `provider=entire`, `organizationId=<owner>`, `repository=<repo>`.
+  - `entire://<region>.entire.io/et/<owner>/<repo>`, `https://entire.com/et/<owner>/<repo>.git`, `https://entire.com/et/<owner>/<repo>`, or the same `/et/<owner>/<repo>` path on an `*.entire.io` host → `provider=entire`, `organizationId=<owner>`, `repository=<repo>`.
 - Preserve the repository owner and name exactly as the provider reports them, except for trimming a trailing `.git`.
 - If the local git remote and Vercel project link disagree, stop and report both identities instead of enabling the wrong repository.
 
