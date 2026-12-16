@@ -14,7 +14,7 @@ Read the settings:
 vercel api "/v1/vercel-ci/repository-settings?provider=<provider>&organizationId=<owner>&repository=<repo>" --scope <team> --raw
 ```
 
-To enable it, run `vercel ci enable --remote <remote> --scope <team>` when the CLI can infer the same provider identity. If `vercel ci enable --help` shows your CLI doesn't have that command, the remote inference would use the wrong provider, or the command reports that the remote isn't a supported Git repository (as it does for Cursor Origin remotes), send a `PATCH` instead:
+To enable it, run `vercel ci enable --remote <remote> --scope <team>` when the CLI can infer the same provider identity. If `vercel ci enable --help` shows your CLI doesn't have that command, or the remote inference would use the wrong provider, send a `PATCH` instead:
 
 ```bash
 printf '%s\n' '{"ciEnabled":true}' | vercel api "/v1/vercel-ci/repository-settings?provider=<provider>&organizationId=<owner>&repository=<repo>" --scope <team> --method PATCH --input - --raw
@@ -30,10 +30,4 @@ Runs are created asynchronously after the push, so poll briefly:
 vercel ci list --branch <branch> --commit <sha> --scope <team> --json
 ```
 
-`vercel ci list` reads the repository from the Git remote, so it doesn't work for Cursor Origin remotes yet. List the runs through the API instead, and match `ref` and `commitSha`. Cursor Origin runs are keyed by Origin's stable IDs, which the repository settings response returns as `organizationId` (`ns_…`) and `repository` (`r_…`):
-
-```bash
-vercel api "/v2/vercel-ci/invocations?provider=cursor-origin&repository=<organizationId>/<repository>&branchName=<branch>" --scope <team> --raw
-```
-
-A run's dashboard URL is `https://vercel.com/<team-slug>/~/ci/<invocation-id>`. Read a run's logs with `vercel ci logs <invocation-id> --scope <team>`, and its status with `vercel ci inspect <invocation-id> --scope <team>`; both work for any provider when given the run ID.
+A run's dashboard URL is `https://vercel.com/<team-slug>/~/ci/<invocation-id>`. Read a run's logs with `vercel ci logs <invocation-id> --scope <team>`.
