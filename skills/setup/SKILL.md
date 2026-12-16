@@ -23,7 +23,6 @@ The [Vercel CI documentation](https://vercel.com/docs/ci) is the source of truth
 - Use the Vercel project link when available, mapping `github-limited` to `github`. A `link.type` of `cursor-origin` maps to `cursor-origin`.
 - If there is no project link, infer the provider and owner/repo from the git remote. Supported remotes are GitHub URLs, Entire URLs such as `entire://<region>.entire.io/et/<owner>/<repo>`, and Cursor Origin URLs such as `https://origin.cursor.com/git/<owner>/<repo>.git`.
 - If the project link and local git remote identify different repositories, stop and report both instead of enabling the wrong repository.
-- Cursor Origin repository settings are addressed by the project's Origin IDs, not the owner/repo names, so a Cursor Origin repository needs its Vercel project even when the directory isn't linked. See [references/vercel-ci.md](references/vercel-ci.md#repository-settings).
 
 ## Choosing tasks
 
